@@ -38,8 +38,8 @@
       align-items: center;
     }
 
-    .brand img {
-      height: 58px;
+    .brand img, .brand svg {
+      height: 54px;
       width: auto;
       display: block;
     }
@@ -48,7 +48,7 @@
     #back-to-menu-btn {
       display: none;
       background-color: #4a3288;
-      color: #ffad33;
+      color: #ffffff;
       border: 3px solid #ffad33;
       padding: 10px 22px;
       font-size: 1rem;
@@ -64,7 +64,7 @@
       transform: scale(1.05);
     }
 
-    /* Area centrale: griglia 2x2 a sinistra + freccia a destra */
+    /* Area centrale: griglia 2x2 + freccia a destra */
     #menu-screen {
       flex: 1;
       display: flex;
@@ -74,7 +74,7 @@
       width: 100%;
     }
 
-    /* Griglia 2x2 esattamente come nel disegno */
+    /* Griglia 2x2 */
     #cards-grid {
       flex: 1;
       display: grid;
@@ -87,11 +87,12 @@
 
     .game-card {
       background-color: #4a3288;
+      position: relative;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
+      justify-content: flex-end;
+      align-items: flex-start;
+      padding: 22px 26px;
       cursor: pointer;
       transition: transform 0.15s ease, background-color 0.15s ease;
     }
@@ -102,25 +103,45 @@
       outline: 3px solid #ffad33;
     }
 
-    .game-card img {
-      height: 64px;
+    /* Logo Ruffle centrato nella casella */
+    .card-logo {
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card-logo img, .card-logo svg {
+      height: 58px;
       width: auto;
-      margin-bottom: 16px;
-      object-fit: contain;
+      display: block;
+    }
+
+    /* Testo in basso a sinistra */
+    .card-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      z-index: 2;
     }
 
     .game-title {
-      font-size: 1.4rem;
+      font-size: 1.45rem;
       font-weight: 800;
       color: #ffffff;
-      text-align: center;
+      line-height: 1.2;
     }
 
     .game-year {
       font-size: 1.05rem;
-      font-weight: 700;
-      color: #ffad33;
+      font-weight: 600;
+      color: #ffffff;
       margin-top: 4px;
+      opacity: 0.9;
     }
 
     /* Freccia a destra per cambiare pagina */
@@ -154,7 +175,7 @@
     #playing-label {
       font-size: 1.3rem;
       font-weight: 800;
-      color: #ffad33;
+      color: #ffffff;
       background-color: #4a3288;
       padding: 8px 20px;
       margin-bottom: 12px;
@@ -181,6 +202,9 @@
         height: auto;
         grid-template-columns: 1fr;
       }
+      .game-card {
+        min-height: 200px;
+      }
       #page-arrow-btn {
         font-size: 3.5rem;
         padding: 10px;
@@ -193,7 +217,10 @@
   <!-- LOGO IN ALTO A SINISTRA -->
   <header>
     <div class="brand" onclick="backToMenu()">
-      <img src="ruffle-logo.png" alt="ruffle">
+      <img src="ruffle-logo.png" alt="ruffle" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+      <svg style="display:none;" viewBox="0 0 328 108" xmlns="http://w3.org">
+        <text x="5" y="82" font-family="Impact, 'Arial Black', sans-serif" font-size="88" font-weight="900" font-style="italic" fill="#ffad33" letter-spacing="2">ruffle</text>
+      </svg>
     </div>
     <button id="back-to-menu-btn" onclick="backToMenu()">← BACK TO MENU</button>
   </header>
@@ -227,7 +254,7 @@
       { title: "Motherload", year: "2004", file: "./motherload.swf" }
     ];
 
-    let currentPage = 0; // 0 = primi 4 giochi, 1 = altri 2 giochi
+    let currentPage = 0;
     const cardsGrid = document.getElementById("cards-grid");
     const arrowBtn = document.getElementById("page-arrow-btn");
     const menuScreen = document.getElementById("menu-screen");
@@ -245,15 +272,21 @@
         const card = document.createElement("div");
         card.className = "game-card";
         card.innerHTML = `
-          <img src="ruffle-logo.png" alt="ruffle">
-          <div class="game-title">${game.title}</div>
-          <div class="game-year">${game.year}</div>
+          <div class="card-logo">
+            <img src="ruffle-logo.png" alt="ruffle" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <svg style="display:none;" viewBox="0 0 328 108" xmlns="http://w3.org">
+              <text x="5" y="82" font-family="Impact, 'Arial Black', sans-serif" font-size="88" font-weight="900" font-style="italic" fill="#ffad33" letter-spacing="2">ruffle</text>
+            </svg>
+          </div>
+          <div class="card-info">
+            <div class="game-title">${game.title}</div>
+            <div class="game-year">${game.year}</div>
+          </div>
         `;
         card.onclick = () => startGame(game);
         cardsGrid.appendChild(card);
       });
 
-      // Cambia la direzione della freccia tra pagina 1 (->) e pagina 2 (<-)
       arrowBtn.innerHTML = currentPage === 0 ? "-&gt;" : "&lt;-";
     }
 
@@ -290,7 +323,6 @@
       menuScreen.style.display = "flex";
     }
 
-    // Mostra subito la prima pagina da 4 caselle
     renderGrid();
   </script>
 
