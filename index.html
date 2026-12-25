@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ruffle Flash Arcade</title>
+  <title>Ruffle Arcade</title>
 
   <style>
     * {
@@ -13,241 +13,265 @@
     }
 
     body {
-      background: radial-gradient(circle at top left, #2b1d4c 0%, #191932 55%, #0f0f20 100%);
+      background-color: #7c4dff;
       color: #ffffff;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      padding: 28px 40px;
+      user-select: none;
     }
 
-    /* Top bar with Ruffle logo on the left */
+    /* Barra superiore con logo Ruffle a sinistra */
     header {
       width: 100%;
-      padding: 22px 36px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      margin-bottom: 24px;
     }
 
     .brand {
+      cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 14px;
-      cursor: pointer;
     }
 
     .brand img {
-      height: 46px;
+      height: 58px;
       width: auto;
       display: block;
     }
 
-    .brand-title {
-      font-size: 1.5rem;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      color: #ffad33;
-      text-transform: uppercase;
-    }
-
-    /* Back button (visible only while playing) */
-    #back-btn {
+    /* Pulsante per tornare alle caselle mentre giochi */
+    #back-to-menu-btn {
       display: none;
-      background: rgba(255, 173, 51, 0.15);
+      background-color: #4a3288;
       color: #ffad33;
-      border: 2px solid #ffad33;
-      padding: 8px 18px;
-      border-radius: 8px;
-      font-weight: bold;
+      border: 3px solid #ffad33;
+      padding: 10px 22px;
+      font-size: 1rem;
+      font-weight: 800;
       cursor: pointer;
-      transition: all 0.15s ease;
+      text-transform: uppercase;
+      transition: transform 0.15s ease;
     }
 
-    #back-btn:hover {
-      background: #ffad33;
-      color: #191932;
+    #back-to-menu-btn:hover {
+      background-color: #ffad33;
+      color: #4a3288;
+      transform: scale(1.05);
     }
 
-    /* Center container for the game grid */
-    main {
+    /* Area centrale: griglia 2x2 a sinistra + freccia a destra */
+    #menu-screen {
       flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 30px;
+      width: 100%;
+    }
+
+    /* Griglia 2x2 esattamente come nel disegno */
+    #cards-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 24px;
+      height: 75vh;
+      max-height: 680px;
+    }
+
+    .game-card {
+      background-color: #4a3288;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       padding: 20px;
-    }
-
-    /* 3x2 transparent grid cards */
-    #games-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-      width: 100%;
-      max-width: 960px;
-    }
-
-    .game-card {
-      background: rgba(255, 255, 255, 0.04);
-      border: 2px solid rgba(255, 173, 51, 0.25);
-      border-radius: 14px;
-      padding: 28px 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
       cursor: pointer;
-      backdrop-filter: blur(6px);
-      transition: all 0.2s ease;
+      transition: transform 0.15s ease, background-color 0.15s ease;
     }
 
     .game-card:hover {
-      background: rgba(255, 173, 51, 0.12);
-      border-color: #ffad33;
-      transform: translateY(-5px);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      background-color: #3b2670;
+      transform: scale(1.02);
+      outline: 3px solid #ffad33;
     }
 
     .game-card img {
-      width: 72px;
-      height: 72px;
-      object-fit: contain;
+      height: 64px;
+      width: auto;
       margin-bottom: 16px;
+      object-fit: contain;
     }
 
-    .game-name {
-      font-size: 1.15rem;
-      font-weight: 700;
+    .game-title {
+      font-size: 1.4rem;
+      font-weight: 800;
       color: #ffffff;
-      margin-bottom: 6px;
+      text-align: center;
     }
 
     .game-year {
-      font-size: 0.9rem;
+      font-size: 1.05rem;
+      font-weight: 700;
       color: #ffad33;
-      font-weight: 600;
-      letter-spacing: 1px;
+      margin-top: 4px;
     }
 
-    /* Ruffle player screen */
+    /* Freccia a destra per cambiare pagina */
+    #page-arrow-btn {
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 5rem;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 20px;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    #page-arrow-btn:hover {
+      color: #ffad33;
+      transform: scale(1.15);
+    }
+
+    /* Schermata del gioco */
     #player-screen {
       display: none;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
+      flex: 1;
       width: 100%;
-      max-width: 840px;
     }
 
-    #current-game-title {
+    #playing-label {
       font-size: 1.3rem;
+      font-weight: 800;
       color: #ffad33;
+      background-color: #4a3288;
+      padding: 8px 20px;
       margin-bottom: 12px;
-      font-weight: bold;
     }
 
     #ruffle-container {
       width: 100%;
+      max-width: 860px;
       aspect-ratio: 4 / 3;
       max-height: 75vh;
-      background: #000000;
-      border: 2px solid rgba(255, 173, 51, 0.4);
-      border-radius: 10px;
-      overflow: hidden;
+      background-color: #000000;
+      border: 4px solid #4a3288;
     }
 
-    @media (max-width: 780px) {
-      #games-grid {
-        grid-template-columns: repeat(2, 1fr);
+    @media (max-width: 768px) {
+      body {
+        padding: 16px;
       }
-    }
-
-    @media (max-width: 480px) {
-      #games-grid {
+      #menu-screen {
+        flex-direction: column;
+      }
+      #cards-grid {
+        width: 100%;
+        height: auto;
         grid-template-columns: 1fr;
+      }
+      #page-arrow-btn {
+        font-size: 3.5rem;
+        padding: 10px;
       }
     }
   </style>
 </head>
 <body>
 
+  <!-- LOGO IN ALTO A SINISTRA -->
   <header>
-    <div class="brand" onclick="goBack()">
-      <img src="ruffle-logo.png" alt="Ruffle Logo" onerror="this.style.display='none'">
-      <span class="brand-title">Ruffle Arcade</span>
+    <div class="brand" onclick="backToMenu()">
+      <img src="ruffle-logo.png" alt="ruffle">
     </div>
-    <button id="back-btn" onclick="goBack()">← BACK TO GAMES</button>
+    <button id="back-to-menu-btn" onclick="backToMenu()">← BACK TO MENU</button>
   </header>
 
-  <main>
-    <div id="games-grid">
+  <!-- SCHERMATA MENU (4 CASELLE + FRECCIA A DESTRA) -->
+  <div id="menu-screen">
+    <div id="cards-grid"></div>
+    <button id="page-arrow-btn" onclick="togglePage()" title="Next Page">-&gt;</button>
+  </div>
 
-      <div class="game-card" onclick="startGame('Interactive Buddy (2005)', './interactive-buddy.swf')">
-        <img src="ruffle-logo.png" alt="Ruffle">
-        <div class="game-name">Interactive Buddy</div>
-        <div class="game-year">2005</div>
-      </div>
-
-      <div class="game-card" onclick="startGame('Line Rider (2006)', './line-rider.swf')">
-        <img src="ruffle-logo.png" alt="Ruffle">
-        <div class="game-name">Line Rider</div>
-        <div class="game-year">2006</div>
-      </div>
-
-      <div class="game-card" onclick="startGame('Bash the Computer (2004)', './bash-pc.swf')">
-        <img src="ruffle-logo.png" alt="Ruffle">
-        <div class="game-name">Bash the Computer</div>
-        <div class="game-year">2004</div>
-      </div>
-
-      <div class="game-card" onclick="startGame('Escaping the Prison (2010)', './escaping-the-prison.swf')">
-        <img src="ruffle-logo.png" alt="Ruffle">
-        <div class="game-name">Escaping the Prison</div>
-        <div class="game-year">2010</div>
-      </div>
-
-      <div class="game-card" onclick="startGame('Papa\'s Pizzeria (2007)', './papas-pizzeria.swf')">
-        <img src="ruffle-logo.png" alt="Ruffle">
-        <div class="game-name">Papa's Pizzeria</div>
-        <div class="game-year">2007</div>
-      </div>
-
-      <div class="game-card" onclick="startGame('Motherload (2004)', './motherload.swf')">
-        <img src="ruffle-logo.png" alt="Ruffle">
-        <div class="game-name">Motherload</div>
-        <div class="game-year">2004</div>
-      </div>
-
-    </div>
-
-    <div id="player-screen">
-      <div id="current-game-title"></div>
-      <div id="ruffle-container"></div>
-    </div>
-  </main>
+  <!-- SCHERMATA DI GIOCO -->
+  <div id="player-screen">
+    <div id="playing-label"></div>
+    <div id="ruffle-container"></div>
+  </div>
 
   <script>
+    // Caricamento sicuro di Ruffle
     const ruffleDomain = ["unpkg", "com"].join(".");
     const ruffleScript = document.createElement("script");
     ruffleScript.src = window.location.protocol + "//" + ruffleDomain + "/@ruffle-rs/ruffle";
     document.head.appendChild(ruffleScript);
 
-    const gamesGrid = document.getElementById('games-grid');
-    const playerScreen = document.getElementById('player-screen');
-    const backBtn = document.getElementById('back-btn');
-    const container = document.getElementById('ruffle-container');
-    const gameTitle = document.getElementById('current-game-title');
+    // Lista dei tuoi 6 giochi (4 nella prima pagina, 2 nella seconda)
+    const games = [
+      { title: "Interactive Buddy", year: "2005", file: "./interactive-buddy.swf" },
+      { title: "Line Rider", year: "2006", file: "./line-rider.swf" },
+      { title: "Bash the Computer", year: "2004", file: "./bash-pc.swf" },
+      { title: "Escaping the Prison", year: "2010", file: "./escaping-the-prison.swf" },
+      { title: "Papa's Pizzeria", year: "2007", file: "./papas-pizzeria.swf" },
+      { title: "Motherload", year: "2004", file: "./motherload.swf" }
+    ];
 
-    function startGame(title, swfPath) {
+    let currentPage = 0; // 0 = primi 4 giochi, 1 = altri 2 giochi
+    const cardsGrid = document.getElementById("cards-grid");
+    const arrowBtn = document.getElementById("page-arrow-btn");
+    const menuScreen = document.getElementById("menu-screen");
+    const playerScreen = document.getElementById("player-screen");
+    const backBtn = document.getElementById("back-to-menu-btn");
+    const container = document.getElementById("ruffle-container");
+    const playingLabel = document.getElementById("playing-label");
+
+    function renderGrid() {
+      cardsGrid.innerHTML = "";
+      const start = currentPage * 4;
+      const pageGames = games.slice(start, start + 4);
+
+      pageGames.forEach(game => {
+        const card = document.createElement("div");
+        card.className = "game-card";
+        card.innerHTML = `
+          <img src="ruffle-logo.png" alt="ruffle">
+          <div class="game-title">${game.title}</div>
+          <div class="game-year">${game.year}</div>
+        `;
+        card.onclick = () => startGame(game);
+        cardsGrid.appendChild(card);
+      });
+
+      // Cambia la direzione della freccia tra pagina 1 (->) e pagina 2 (<-)
+      arrowBtn.innerHTML = currentPage === 0 ? "-&gt;" : "&lt;-";
+    }
+
+    function togglePage() {
+      currentPage = currentPage === 0 ? 1 : 0;
+      renderGrid();
+    }
+
+    function startGame(game) {
       if (!window.RufflePlayer) {
         alert("Loading Ruffle emulator, please try again in 2 seconds!");
         return;
       }
 
-      gamesGrid.style.display = 'none';
-      playerScreen.style.display = 'flex';
-      backBtn.style.display = 'inline-block';
-      gameTitle.textContent = title;
+      menuScreen.style.display = "none";
+      playerScreen.style.display = "flex";
+      backBtn.style.display = "inline-block";
+      playingLabel.textContent = `${game.title} (${game.year})`;
 
       container.innerHTML = "";
       const ruffle = window.RufflePlayer.newest();
@@ -256,15 +280,18 @@
       player.style.height = "100%";
       container.appendChild(player);
 
-      player.load(swfPath);
+      player.load(game.file);
     }
 
-    function goBack() {
+    function backToMenu() {
       container.innerHTML = "";
-      playerScreen.style.display = 'none';
-      backBtn.style.display = 'none';
-      gamesGrid.style.display = 'grid';
+      playerScreen.style.display = "none";
+      backBtn.style.display = "none";
+      menuScreen.style.display = "flex";
     }
+
+    // Mostra subito la prima pagina da 4 caselle
+    renderGrid();
   </script>
 
 </body>
