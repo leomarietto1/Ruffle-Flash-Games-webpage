@@ -4,327 +4,146 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ruffle Arcade</title>
-
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    :root { --bg: #7c4dff; --card: #4a3288; --hover: #3b2670; --acc: #ffad33; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: #7c4dff;
-      color: #ffffff;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      padding: 28px 40px;
-      user-select: none;
+      background: var(--bg); color: #fff; font-family: 'Segoe UI', sans-serif;
+      min-height: 100vh; display: flex; flex-direction: column; padding: 28px 40px;
+      user-select: none; transition: background 0.4s ease;
     }
-
-    /* Barra superiore con logo Ruffle a sinistra */
-    header {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 24px;
+    #fade {
+      position: fixed; inset: 0; background: #000; opacity: 0;
+      pointer-events: none; transition: opacity 0.45s ease; z-index: 9999;
     }
-
-    .brand {
-      cursor: pointer;
-      display: flex;
-      align-items: center;
+    #fade.active { opacity: 1; pointer-events: all; }
+    header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .brand { cursor: pointer; display: flex; align-items: center; }
+    .brand img, .brand svg { height: 54px; width: auto; display: block; }
+    .btn {
+      background: var(--card); color: #fff; border: 3px solid var(--acc);
+      padding: 10px 22px; font-size: 1rem; font-weight: 800; cursor: pointer;
+      text-transform: uppercase; transition: 0.15s ease;
     }
-
-    .brand img, .brand svg {
-      height: 54px;
-      width: auto;
-      display: block;
+    .btn:hover { background: var(--acc); color: var(--card); transform: scale(1.05); }
+    #back-btn { display: none; }
+    #menu { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 30px; }
+    #grid {
+      flex: 1; display: grid; grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr); gap: 24px; height: 75vh; max-height: 680px;
     }
-
-    /* Pulsante per tornare alle caselle mentre giochi */
-    #back-to-menu-btn {
-      display: none;
-      background-color: #4a3288;
-      color: #ffffff;
-      border: 3px solid #ffad33;
-      padding: 10px 22px;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-      text-transform: uppercase;
-      transition: transform 0.15s ease;
+    .card {
+      background: var(--card); position: relative; display: flex; flex-direction: column;
+      justify-content: flex-end; align-items: flex-start; padding: 22px 26px;
+      cursor: pointer; transition: 0.15s ease;
     }
-
-    #back-to-menu-btn:hover {
-      background-color: #ffad33;
-      color: #4a3288;
-      transform: scale(1.05);
+    .card:hover { background: var(--hover); transform: scale(1.02); outline: 3px solid var(--acc); }
+    .card-logo { position: absolute; top: 44%; left: 50%; transform: translate(-50%, -50%); }
+    .card-logo img, .card-logo svg { height: 58px; width: auto; display: block; }
+    .g-title { font-size: 1.45rem; font-weight: 800; line-height: 1.2; z-index: 2; }
+    .g-year { font-size: 1.05rem; font-weight: 600; margin-top: 4px; opacity: 0.9; z-index: 2; }
+    .arrow-box { display: flex; flex-direction: column; align-items: center; }
+    #arrow-btn {
+      background: none; border: none; color: #fff; font-family: monospace;
+      font-size: 5rem; font-weight: 900; cursor: pointer; padding: 10px 20px; transition: 0.15s;
     }
-
-    /* Area centrale: griglia 2x2 + freccia a destra */
-    #menu-screen {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 30px;
-      width: 100%;
+    #arrow-btn:hover { color: var(--acc); transform: scale(1.15); }
+    #page-num { font-size: 0.9rem; font-weight: 800; opacity: 0.85; }
+    #settings {
+      display: none; flex: 1; width: 100%; max-width: 980px; margin: 0 auto;
+      flex-direction: column; justify-content: center; gap: 20px;
     }
-
-    /* Griglia 2x2 */
-    #cards-grid {
-      flex: 1;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      grid-template-rows: repeat(2, 1fr);
-      gap: 24px;
-      height: 75vh;
-      max-height: 680px;
+    .set-head { font-size: 2rem; font-weight: 300; border-bottom: 2px solid rgba(255,255,255,0.25); padding-bottom: 10px; }
+    .set-body { display: flex; gap: 30px; min-height: 340px; }
+    .set-side { width: 220px; display: flex; flex-direction: column; gap: 8px; border-right: 2px solid rgba(255,255,255,0.2); padding-right: 16px; }
+    .tab {
+      background: none; border: none; color: rgba(255,255,255,0.7); text-align: left;
+      font-size: 1.2rem; font-weight: 600; padding: 14px; cursor: pointer; border-left: 4px solid transparent;
     }
-
-    .game-card {
-      background-color: #4a3288;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      align-items: flex-start;
-      padding: 22px 26px;
-      cursor: pointer;
-      transition: transform 0.15s ease, background-color 0.15s ease;
+    .tab:hover, .tab.active { color: #fff; background: rgba(0,0,0,0.22); border-left-color: var(--acc); }
+    .panel { flex: 1; background: rgba(0,0,0,0.22); padding: 26px; display: none; flex-direction: column; gap: 18px; }
+    .panel.active { display: flex; }
+    .panel h2 { color: var(--acc); font-size: 1.4rem; }
+    .row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.15); }
+    .themes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .th-btn {
+      background: rgba(0,0,0,0.25); border: 2px solid rgba(255,255,255,0.3);
+      color: #fff; padding: 14px; font-weight: 700; text-align: left; cursor: pointer;
     }
-
-    .game-card:hover {
-      background-color: #3b2670;
-      transform: scale(1.02);
-      outline: 3px solid #ffad33;
-    }
-
-    /* Logo Ruffle centrato nella casella */
-    .card-logo {
-      position: absolute;
-      top: 44%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .card-logo img, .card-logo svg {
-      height: 58px;
-      width: auto;
-      display: block;
-    }
-
-    /* Testo in basso a sinistra */
-    .card-info {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      text-align: left;
-      z-index: 2;
-    }
-
-    .game-title {
-      font-size: 1.45rem;
-      font-weight: 800;
-      color: #ffffff;
-      line-height: 1.2;
-    }
-
-    .game-year {
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: #ffffff;
-      margin-top: 4px;
-      opacity: 0.9;
-    }
-
-    /* Freccia a destra per cambiare pagina */
-    #page-arrow-btn {
-      background: none;
-      border: none;
-      color: #ffffff;
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 5rem;
-      font-weight: 900;
-      cursor: pointer;
-      padding: 20px;
-      transition: transform 0.15s ease, color 0.15s ease;
-    }
-
-    #page-arrow-btn:hover {
-      color: #ffad33;
-      transform: scale(1.15);
-    }
-
-    /* Schermata del gioco */
-    #player-screen {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      flex: 1;
-      width: 100%;
-    }
-
-    #playing-label {
-      font-size: 1.3rem;
-      font-weight: 800;
-      color: #ffffff;
-      background-color: #4a3288;
-      padding: 8px 20px;
-      margin-bottom: 12px;
-    }
-
-    #ruffle-container {
-      width: 100%;
-      max-width: 860px;
-      aspect-ratio: 4 / 3;
-      max-height: 75vh;
-      background-color: #000000;
-      border: 4px solid #4a3288;
-    }
-
+    .th-btn:hover, .th-btn.sel { border-color: var(--acc); background: var(--card); }
+    #player-box { display: none; flex-direction: column; align-items: center; justify-content: center; flex: 1; }
+    #now-playing { font-size: 1.25rem; font-weight: 800; background: var(--card); padding: 8px 20px; margin-bottom: 12px; }
+    #ruffle-wrap { width: 100%; max-width: 860px; aspect-ratio: 4/3; max-height: 75vh; background: #000; border: 4px solid var(--card); }
+    #bottom-bar { display: none; position: fixed; bottom: 24px; left: 28px; gap: 12px; z-index: 100; }
     @media (max-width: 768px) {
-      body {
-        padding: 16px;
-      }
-      #menu-screen {
-        flex-direction: column;
-      }
-      #cards-grid {
-        width: 100%;
-        height: auto;
-        grid-template-columns: 1fr;
-      }
-      .game-card {
-        min-height: 200px;
-      }
-      #page-arrow-btn {
-        font-size: 3.5rem;
-        padding: 10px;
-      }
+      body { padding: 16px; }
+      #menu, .set-body { flex-direction: column; }
+      .set-side { width: 100%; border-right: none; border-bottom: 2px solid rgba(255,255,255,0.2); flex-direction: row; }
+      #grid { width: 100%; height: auto; grid-template-columns: 1fr; }
+      .card { min-height: 190px; }
     }
   </style>
 </head>
 <body>
-
-  <!-- LOGO IN ALTO A SINISTRA -->
+  <div id="fade"></div>
   <header>
-    <div class="brand" onclick="backToMenu()">
-      <img src="ruffle-logo.png" alt="ruffle" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-      <svg style="display:none;" viewBox="0 0 328 108" xmlns="http://w3.org">
-        <text x="5" y="82" font-family="Impact, 'Arial Black', sans-serif" font-size="88" font-weight="900" font-style="italic" fill="#ffad33" letter-spacing="2">ruffle</text>
-      </svg>
+    <div class="brand" onclick="goHome()" onmouseenter="sfxHover()">
+      <img src="ruffle-logo.png" alt="ruffle" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+      <svg style="display:none;" viewBox="0 0 328 108"><text x="5" y="82" font-family="Impact,sans-serif" font-size="88" font-weight="900" font-style="italic" fill="#ffad33">ruffle</text></svg>
     </div>
-    <button id="back-to-menu-btn" onclick="backToMenu()">← BACK TO MENU</button>
+    <div>
+      <button id="set-btn" class="btn" onclick="openSettings()" onmouseenter="sfxHover()">SETTINGS</button>
+      <button id="back-btn" class="btn" onclick="goHome()" onmouseenter="sfxHover()">← BACK TO MENU</button>
+    </div>
   </header>
 
-  <!-- SCHERMATA MENU (4 CASELLE + FRECCIA A DESTRA) -->
-  <div id="menu-screen">
-    <div id="cards-grid"></div>
-    <button id="page-arrow-btn" onclick="togglePage()" title="Next Page">-&gt;</button>
+  <div id="menu">
+    <div id="grid"></div>
+    <div class="arrow-box">
+      <button id="arrow-btn" onclick="nextPage()" onmouseenter="sfxHover()">-&gt;</button>
+      <div id="page-num">1 / 2</div>
+    </div>
   </div>
 
-  <!-- SCHERMATA DI GIOCO -->
-  <div id="player-screen">
-    <div id="playing-label"></div>
-    <div id="ruffle-container"></div>
+  <div id="settings">
+    <div class="set-head">SETTINGS</div>
+    <div class="set-body">
+      <div class="set-side">
+        <button class="tab active" onclick="showTab('theme',this)" onmouseenter="sfxHover()">Theme</button>
+        <button class="tab" onclick="showTab('audio',this)" onmouseenter="sfxHover()">Audio</button>
+        <button class="tab" onclick="showTab('about',this)" onmouseenter="sfxHover()">About</button>
+      </div>
+      <div id="p-theme" class="panel active">
+        <h2>Theme</h2>
+        <div class="themes">
+          <button class="th-btn sel" onclick="setTheme('#7c4dff','#4a3288','#3b2670','#ffad33',this)">Ruffle Purple</button>
+          <button class="th-btn" onclick="setTheme('#00439c','#00265c','#001a40','#00d2ff',this)">PS4 Classic Blue</button>
+          <button class="th-btn" onclick="setTheme('#121216','#22222a','#2e2e38','#ffad33',this)">Midnight Black</button>
+          <button class="th-btn" onclick="setTheme('#3b1d5e','#24103b','#190a29','#ff66c4',this)">Deep Violet</button>
+        </div>
+      </div>
+      <div id="p-audio" class="panel">
+        <h2>Audio</h2>
+        <div class="row"><span>Menu Ambient Music</span><button id="bgm-btn" class="btn" onclick="toggleBGM()">ON</button></div>
+        <div class="row"><span>Menu Key Tones</span><button id="sfx-btn" class="btn" onclick="toggleSFX()">ON</button></div>
+      </div>
+      <div id="p-about" class="panel">
+        <h2>About</h2>
+        <p style="line-height:1.7;"><strong>Ruffle Arcade</strong> is a minimalist web launcher to play classic Adobe Flash (.swf) games directly in modern browsers using Ruffle (WebAssembly / Rust).<br><br>Included Titles: 6 Classics (2004 – 2010).</p>
+      </div>
+    </div>
   </div>
 
-  <script>
-    // Caricamento sicuro di Ruffle
-    const ruffleDomain = ["unpkg", "com"].join(".");
-    const ruffleScript = document.createElement("script");
-    ruffleScript.src = window.location.protocol + "//" + ruffleDomain + "/@ruffle-rs/ruffle";
-    document.head.appendChild(ruffleScript);
+  <div id="player-box">
+    <div id="now-playing"></div>
+    <div id="ruffle-wrap"></div>
+  </div>
 
-    // Lista dei tuoi 6 giochi (4 nella prima pagina, 2 nella seconda)
-    const games = [
-      { title: "Interactive Buddy", year: "2005", file: "./interactive-buddy.swf" },
-      { title: "Line Rider", year: "2006", file: "./line-rider.swf" },
-      { title: "Bash the Computer", year: "2004", file: "./bash-pc.swf" },
-      { title: "Escaping the Prison", year: "2010", file: "./escaping-the-prison.swf" },
-      { title: "Papa's Pizzeria", year: "2007", file: "./papas-pizzeria.swf" },
-      { title: "Motherload", year: "2004", file: "./motherload.swf" }
-    ];
+  <div id="bottom-bar">
+    <button class="btn" onclick="goFull()" onmouseenter="sfxHover()">⛶ FULLSCREEN</button>
+    <button class="btn" onclick="restart()" onmouseenter="sfxHover()">↻ RESTART</button>
+  </div>
 
-    let currentPage = 0;
-    const cardsGrid = document.getElementById("cards-grid");
-    const arrowBtn = document.getElementById("page-arrow-btn");
-    const menuScreen = document.getElementById("menu-screen");
-    const playerScreen = document.getElementById("player-screen");
-    const backBtn = document.getElementById("back-to-menu-btn");
-    const container = document.getElementById("ruffle-container");
-    const playingLabel = document.getElementById("playing-label");
-
-    function renderGrid() {
-      cardsGrid.innerHTML = "";
-      const start = currentPage * 4;
-      const pageGames = games.slice(start, start + 4);
-
-      pageGames.forEach(game => {
-        const card = document.createElement("div");
-        card.className = "game-card";
-        card.innerHTML = `
-          <div class="card-logo">
-            <img src="ruffle-logo.png" alt="ruffle" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-            <svg style="display:none;" viewBox="0 0 328 108" xmlns="http://w3.org">
-              <text x="5" y="82" font-family="Impact, 'Arial Black', sans-serif" font-size="88" font-weight="900" font-style="italic" fill="#ffad33" letter-spacing="2">ruffle</text>
-            </svg>
-          </div>
-          <div class="card-info">
-            <div class="game-title">${game.title}</div>
-            <div class="game-year">${game.year}</div>
-          </div>
-        `;
-        card.onclick = () => startGame(game);
-        cardsGrid.appendChild(card);
-      });
-
-      arrowBtn.innerHTML = currentPage === 0 ? "-&gt;" : "&lt;-";
-    }
-
-    function togglePage() {
-      currentPage = currentPage === 0 ? 1 : 0;
-      renderGrid();
-    }
-
-    function startGame(game) {
-      if (!window.RufflePlayer) {
-        alert("Loading Ruffle emulator, please try again in 2 seconds!");
-        return;
-      }
-
-      menuScreen.style.display = "none";
-      playerScreen.style.display = "flex";
-      backBtn.style.display = "inline-block";
-      playingLabel.textContent = `${game.title} (${game.year})`;
-
-      container.innerHTML = "";
-      const ruffle = window.RufflePlayer.newest();
-      const player = ruffle.createPlayer();
-      player.style.width = "100%";
-      player.style.height = "100%";
-      container.appendChild(player);
-
-      player.load(game.file);
-    }
-
-    function backToMenu() {
-      container.innerHTML = "";
-      playerScreen.style.display = "none";
-      backBtn.style.display = "none";
-      menuScreen.style.display = "flex";
-    }
-
-    renderGrid();
-  </script>
-
+  <script src="app.js"></script>
 </body>
 </html>
